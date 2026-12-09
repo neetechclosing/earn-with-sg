@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d0b">
+<meta name="description" content="Earn With SG Special Group - A transparent rewards and sponsored tasks platform.">
+<title>Earn With SG | Special Group</title>
+<style>
+:root {
+  --bg:#080d0b;
+  --panel:#101a15;
+  --green:#19d47b;
+  --text:#f2f7f3;
+  --muted:#9aaba0;
+  --border:#26372d;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 6%;
+  border-bottom:1px solid var(--border);
+}
+.logo {font-size:21px;font-weight:800}
+.logo span {color:var(--green)}
+button {
+  cursor:pointer;
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:white;
+  padding:10px 15px;
+  border-radius:10px;
+}
+.hero {
+  max-width:850px;
+  margin:auto;
+  text-align:center;
+  padding:95px 20px 65px;
+}
+.tag {
+  color:var(--green);
+  font-size:12px;
+  letter-spacing:3px;
+  font-weight:bold;
+}
+h1 {
+  font-size:clamp(38px,8vw,68px);
+  margin:22px 0 12px;
+  line-height:1.1;
+}
+h1 span {color:var(--green)}
+.hero p {
+  color:var(--muted);
+  line-height:1.8;
+  max-width:600px;
+  margin:18px auto;
+}
+.actions {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:30px;
+}
+.primary {
+  background:var(--green);
+  color:#06120b;
+  font-weight:bold;
+  border:0;
+  padding:14px 23px;
+}
+.secondary {padding:14px 23px}
+section {
+  padding:45px 6%;
+  max-width:1100px;
+  margin:auto;
+}
+.section-title {text-align:center;margin-bottom:30px}
+.section-title p {color:var(--muted)}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:16px;
+}
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:23px;
+}
+.card .symbol {
+  font-size:27px;
+  color:var(--green);
+}
+.card h3 {margin-bottom:10px}
+.card p {color:var(--muted);line-height:1.7;font-size:14px}
+.notice {
+  background:#14231a;
+  border:1px solid #28573b;
+  padding:20px;
+  border-radius:14px;
+  color:#c9e9d4;
+  line-height:1.7;
+}
+footer {
+  text-align:center;
+  border-top:1px solid var(--border);
+  padding:30px 15px;
+  color:var(--muted);
+  font-size:13px;
+}
+
+#sgAuthModal{display:none;position:fixed;inset:0;z-index:100000;background:#000c;align-items:center;justify-content:center;padding:18px}
+#sgAuthModal .auth-box{width:100%;max-width:410px;background:#101a15;border:1px solid #26372d;border-radius:18px;padding:24px}
+#sgAuthModal input{width:100%;padding:13px;margin:8px 0;background:#080d0b;color:white;border:1px solid #26372d;border-radius:9px}
+#sgAuthModal .auth-action{width:100%;margin-top:12px;background:#19d47b;color:#06120b;font-weight:bold;padding:13px}
+#sgAuthModal .auth-link{color:#19d47b;cursor:pointer;text-align:center;margin-top:16px}
+#sgAuthMessage{font-size:13px;line-height:1.6;color:#19d47b;overflow-wrap:anywhere}
+
+
+/* SG_PREMIUM_DASHBOARD */
+#sgDashboard{display:none;position:fixed;inset:0;z-index:90000;background:#080d0b;color:#f2f7f3;overflow-y:auto;padding:24px 5% 50px;font-family:Arial,sans-serif}
+.sg-dash-wrap{max-width:1000px;margin:auto}
+.sg-dash-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #26372d;padding-bottom:18px}
+.sg-brand{font-size:22px;font-weight:800;letter-spacing:1px}.sg-brand span{color:#19d47b}
+.sg-welcome{padding:30px 0 20px}
+.sg-welcome h1{font-size:clamp(28px,6vw,42px);margin:8px 0}
+.sg-muted{color:#9aaba0;line-height:1.7}
+.sg-status{display:inline-block;color:#19d47b;border:1px solid #28573b;background:#10251a;padding:7px 12px;border-radius:30px;font-size:12px}
+.sg-dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin:22px 0}
+.sg-dash-card{background:#101a15;border:1px solid #26372d;border-radius:16px;padding:20px}
+.sg-dash-card h3{margin:8px 0}.sg-dash-card p{font-size:14px;color:#9aaba0;line-height:1.6}
+.sg-dash-icon{font-size:25px;color:#19d47b}
+.sg-admin{border:1px solid #19d47b;background:#10251a;border-radius:16px;padding:20px;margin-top:20px}
+.sg-logout{background:#17221b;border:1px solid #3a5142;padding:11px 16px;border-radius:10px;color:white}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">EARN WITH <span>SG</span></div>
+  <button onclick="toggleLanguage()" id="lang">اردو</button>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="tag">SPECIAL GROUP</div>
+    <h1 id="heading">Earn Honestly.<br><span>Grow Together.</span></h1>
+    <p id="intro">
+      Discover sponsored opportunities, complete eligible tasks
+      and earn rewards through a transparent system.
+    </p>
+    <div class="actions">
+      <button class="primary" onclick="openAuth()"
+        id="join">Get Started</button>
+      <button class="secondary" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})"
+        id="explore">Explore Platform</button>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="section-title">
+      <h2 id="featuresTitle">Our Platform</h2>
+      <p id="featuresIntro">Built around transparency and genuine opportunities.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="symbol">◈</div>
+        <h3 id="f1">Sponsored Tasks</h3>
+        <p id="d1">Explore advertiser-approved campaigns and promotional opportunities.</p>
+      </div>
+      <div class="card">
+        <div class="symbol">▣</div>
+        <h3 id="f2">Secure Wallet</h3>
+        <p id="d2">Track verified rewards, pending amounts and transaction history.</p>
+      </div>
+      <div class="card">
+        <div class="symbol">↗</div>
+        <h3 id="f3">Transparent System</h3>
+        <p id="d3">Clear campaign conditions and honest reward calculations.</p>
+      </div>
+      <div class="card">
+        <div class="symbol">⬡</div>
+        <h3 id="f4">User Protection</h3>
+        <p id="d4">Account security, fair verification and support.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="notice" id="notice">
+      <strong>Important:</strong> Rewards are subject to eligible campaigns,
+      advertiser verification and available funded revenue.
+      No fixed income or guaranteed profit is promised.
+      This is a preview website; registration and payments are not active.
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 2026 Earn With SG – Special Group.
+  <br><br>
+  Earn Honestly. Grow Together.
+</footer>
+
+<script>
+let urdu = false;
+function toggleLanguage() {
+  urdu = !urdu;
+  document.getElementById('lang').textContent = urdu ? 'English' : 'اردو';
+  document.documentElement.lang = urdu ? 'ur' : 'en';
+
+  const words = urdu ? {
+    heading:'Imandari Se Kamao.<br><span>Mil Kar Aage Barho.</span>',
+    intro:'Sponsored opportunities dekhein, eligible tasks complete karein aur transparent system ke zariye rewards hasil karein.',
+    join:'Shuru Karein',
+    explore:'Platform Dekhein',
+    featuresTitle:'Hamara Platform',
+    featuresIntro:'Transparency aur genuine opportunities ke liye tayar kiya gaya.',
+    f1:'Sponsored Tasks',
+    d1:'Approved advertiser campaigns aur promotional opportunities.',
+    f2:'Secure Wallet',
+    d2:'Verified rewards aur transactions ka record.',
+    f3:'Transparent System',
+    d3:'Clear campaign conditions aur honest reward calculations.',
+    f4:'User Protection',
+    d4:'Account security, fair verification aur support.',
+    notice:'Important: Rewards approved campaigns aur advertiser verification par depend karte hain. Fixed income ki guarantee nahi. Filhaal ye preview website hai; registration aur payments active nahi hain.'
+  } : {
+    heading:'Earn Honestly.<br><span>Grow Together.</span>',
+    intro:'Discover sponsored opportunities, complete eligible tasks and earn rewards through a transparent system.',
+    join:'Get Started',
+    explore:'Explore Platform',
+    featuresTitle:'Our Platform',
+    featuresIntro:'Built around transparency and genuine opportunities.',
+    f1:'Sponsored Tasks',
+    d1:'Explore advertiser-approved campaigns and promotional opportunities.',
+    f2:'Secure Wallet',
+    d2:'Track verified rewards, pending amounts and transaction history.',
+    f3:'Transparent System',
+    d3:'Clear campaign conditions and honest reward calculations.',
+    f4:'User Protection',
+    d4:'Account security, fair verification and support.',
+    notice:'Important: Rewards are subject to eligible campaigns, advertiser verification and available funded revenue. No fixed income or guaranteed profit is promised. This is a preview website; registration and payments are not active.'
+  };
+
+  for (const id in words)
+    document.getElementById(id).innerHTML = words[id];
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script src="./supabase-client.js"></script>
+
+
+<div id="sgAuthModal">
+ <div class="auth-box">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <h2 id="sgAuthTitle">Create Account</h2>
+   <button type="button" onclick="closeAuth()">✕</button>
+  </div>
+  <button type="button" onclick="sgGoogleLogin()"
+   style="width:100%;padding:13px;margin:12px 0;background:#fff;color:#222;border:1px solid #ddd;border-radius:9px;font-weight:bold;cursor:pointer">
+   Continue with Google
+  </button>
+  <div style="text-align:center;color:#8b9b91;margin:8px 0">OR CONTINUE WITH EMAIL</div>
+  <form onsubmit="handleSGAuth(event)">
+   <input id="sgName" placeholder="Your name" autocomplete="name">
+   <input id="sgEmail" type="email" placeholder="Email address" required>
+   <input id="sgPassword" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
+   <button class="auth-action" id="sgAuthSubmit">Create Account</button>
+  </form>
+  <p id="sgAuthMessage"></p>
+  <p class="auth-link" id="sgAuthSwitch" onclick="switchSGAuth()">Already have an account? Login</p>
+ </div>
+</div>
+
+<script src="./auth.js"></script>
+
+<section id="sgDashboard">
+ <div class="sg-dash-wrap">
+  <div class="sg-dash-top">
+   <div class="sg-brand">EARN WITH <span>SG</span></div>
+   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <span class="sg-status">● SECURE ACCOUNT</span>
+    <button class="sg-logout" onclick="sgLogout()">Logout</button>
+   </div>
+  </div>
+  <div class="sg-welcome">
+   <div class="sg-muted">SPECIAL GROUP · MEMBER DASHBOARD</div>
+   <h1>Welcome, <span id="sgDashName">Member</span></h1>
+   <div class="sg-muted" id="sgDashEmail"></div>
+   <p class="sg-muted">Your account overview and verified opportunities, all in one place.</p>
+  </div>
+  <div class="sg-dash-grid">
+   <div class="sg-dash-card"><div class="sg-dash-icon">◈</div><h3>My Account</h3><p id="sgAccountType">Member account</p><span class="sg-status">Authenticated</span></div>
+   <div class="sg-dash-card"><div class="sg-dash-icon">▣</div><h3>My Wallet</h3><p>Wallet services are not activated yet. No earnings are being claimed.</p></div>
+   <div class="sg-dash-card"><div class="sg-dash-icon">◇</div><h3>Available Tasks</h3><div id="sgMemberTaskList"><p>Loading available tasks...</p></div></div>
+   <div class="sg-dash-card"><div class="sg-dash-icon">↻</div><h3>Activity</h3><p>Your verified task and transaction history will appear here when those services launch.</p></div>
+  </div>
+  <div id="sgAdminPanel" class="sg-admin" style="display:none">
+   <div class="sg-status">ADMIN ACCOUNT · DATABASE VERIFIED</div>
+   <h2>Admin Control Center</h2>
+   <p class="sg-muted">Secure administration area. Member records are protected by database permissions.</p>
+   <div style="margin-top:24px;padding:20px;background:#101a18;border:1px solid #245448;border-radius:14px">
+    <h3 style="margin:0 0 8px">User Management</h3>
+    <p class="sg-muted">View registered members and their account details.</p>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+     <strong id="sgUserCount">Members: —</strong>
+     <button type="button" onclick="sgLoadUsers()" style="padding:10px 18px;border:0;border-radius:8px;background:#16a36a;color:white;font-weight:bold">Refresh Users</button>
+    </div>
+    <p id="sgUsersMessage" class="sg-muted" style="margin-top:14px">User list has not been loaded.</p>
+    <div style="overflow-x:auto;margin-top:12px">
+     <table style="width:100%;border-collapse:collapse;min-width:500px;text-align:left">
+      <thead><tr style="color:#8bd9b5;border-bottom:1px solid #31564b">
+       <th style="padding:12px 8px">Name</th>
+       <th style="padding:12px 8px">Email</th>
+       <th style="padding:12px 8px">Role</th>
+       <th style="padding:12px 8px">Joined</th>
+      </tr></thead>
+      <tbody id="sgUsersTable"></tbody>
+     </table>
+    </div>
+   </div>
+  </div>
+
+   <div id="sgAdminTaskManager" style="display:none;margin-top:24px;padding:20px;background:#101a18;border:1px solid #245448;border-radius:14px">
+    <h3>Task Manager</h3>
+    <p class="sg-muted">Create and manage member tasks.</p>
+    <form id="sgTaskForm" onsubmit="sgCreateTask(event)">
+     <input id="sgTaskTitle" required maxlength="100" placeholder="Task title" style="width:100%;padding:12px;margin:8px 0;border-radius:8px">
+     <textarea id="sgTaskDescription" required maxlength="1000" placeholder="Task instructions" style="width:100%;padding:12px;margin:8px 0;border-radius:8px"></textarea>
+     <input id="sgTaskReward" type="number" min="0.01" max="1000000" step="0.01" required placeholder="Reward amount (PKR)" style="width:100%;padding:12px;margin:8px 0;border-radius:8px">
+     <button type="submit" id="sgTaskSubmit" style="padding:12px 20px;border:0;border-radius:8px;background:#16a36a;color:white;font-weight:bold">Create Task</button>
+    </form>
+    <p id="sgTaskMessage" class="sg-muted" aria-live="polite"></p>
+    <h3>Manage Existing Tasks</h3>
+    <button type="button" onclick="sgLoadTasks()" style="padding:10px 18px;border:0;border-radius:8px;background:#245448;color:white">Refresh Tasks</button>
+    <div id="sgTaskList" style="margin-top:14px"></div>
+   </div>
+  <p class="sg-muted" style="text-align:center;margin-top:35px;font-size:12px">Earn With SG · Honest opportunities. Transparent records.</p>
+ </div>
+</section>
+
+</body>
+</html>
