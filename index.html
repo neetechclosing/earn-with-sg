@@ -303,9 +303,9 @@ function toggleLanguage() {
   </div>
   <div class="sg-dash-grid">
    <div class="sg-dash-card"><div class="sg-dash-icon">◈</div><h3>My Account</h3><p id="sgAccountType">Member account</p><span class="sg-status">Authenticated</span></div>
-   <div class="sg-dash-card"><div class="sg-dash-icon">▣</div><h3>My Wallet</h3><p>Wallet services are not activated yet. No earnings are being claimed.</p></div>
+   <div class="sg-dash-card"><div class="sg-dash-icon">▣</div><h3>My Wallet</h3><h2 id="sgWalletBalance">PKR 0.00</h2><p>Verified available earnings</p><button type="button" onclick="sgLoadWallet()">Refresh Wallet</button></div>
    <div class="sg-dash-card"><div class="sg-dash-icon">◇</div><h3>Available Tasks</h3><div id="sgMemberTaskList"><p>Loading available tasks...</p></div></div>
-   <div class="sg-dash-card"><div class="sg-dash-icon">↻</div><h3>Activity</h3><p>Your verified task and transaction history will appear here when those services launch.</p></div>
+   <div class="sg-dash-card"><div class="sg-dash-icon">↻</div><h3>My Activity</h3><div id="sgMySubmissions"><p>Loading your activity...</p></div></div>
   </div>
   <div id="sgAdminPanel" class="sg-admin" style="display:none">
    <div class="sg-status">ADMIN ACCOUNT · DATABASE VERIFIED</div>
@@ -347,6 +347,12 @@ function toggleLanguage() {
     <button type="button" onclick="sgLoadTasks()" style="padding:10px 18px;border:0;border-radius:8px;background:#245448;color:white">Refresh Tasks</button>
     <div id="sgTaskList" style="margin-top:14px"></div>
    </div>
+  <div id="sgAdminReview" class="sg-admin" style="display:none;margin-top:24px">
+   <h2>Task Submission Review</h2>
+   <p class="sg-muted">Review member proof before approving rewards.</p>
+   <button type="button" onclick="sgLoadSubmissions()" style="padding:10px 18px;border:0;border-radius:8px;background:#245448;color:white">Refresh Submissions</button>
+   <div id="sgAdminSubmissionList" style="margin-top:14px"></div>
+  </div>
   <p class="sg-muted" style="text-align:center;margin-top:35px;font-size:12px">Earn With SG · Honest opportunities. Transparent records.</p>
  </div>
 </section>

@@ -94,6 +94,10 @@ async function sgShowDashboard(session) {
     isAdmin ? "block" : "none";
 
   void sgLoadMemberTasks();
+  document.getElementById("sgAdminReview").style.display = isAdmin ? "block" : "none";
+  void sgLoadWallet();
+  void sgLoadMySubmissions();
+  if (isAdmin) void sgLoadSubmissions();
 
   document.getElementById("sgAuthModal").style.display = "none";
   document.getElementById("sgDashboard").style.display = "block";
@@ -322,7 +326,19 @@ async function sgLoadMemberTasks() {
       reward.textContent = "Reward: PKR " + Number(task.reward).toFixed(2);
       reward.style.color = "#8bd9b5";
 
-      card.append(title, description, reward);
+
+      const proof = document.createElement("textarea");
+      proof.placeholder = "Describe your completed task and paste proof...";
+      proof.maxLength = 3000;
+      proof.style.cssText = "width:100%;min-height:75px;padding:10px;margin-top:10px;border-radius:8px;box-sizing:border-box";
+
+      const submit = document.createElement("button");
+      submit.type = "button";
+      submit.textContent = "Submit Task";
+      submit.style.cssText = "padding:10px 16px;margin-top:8px;border:0;border-radius:8px;background:#16a36a;color:white";
+      submit.addEventListener("click", () => sgSubmitTask(task.id, proof.value, submit));
+
+      card.append(title, description, reward, proof, submit);
       list.appendChild(card);
     }
   } catch (error) {
@@ -402,5 +418,218 @@ async function sgToggleTask(id, currentStatus) {
 
   } catch (error) {
     message.textContent = "Could not update task: " + error.message;
+  }
+}
+
+
+// SG_WALLET_AND_TASK_SUBMISSIONS
+async function sgCurrentUser() {
+  const { data, error } = await SG_SUPABASE.auth.getSession();
+  if (error) throw error;
+  if (!data.session?.user) throw new Error("Please log in again.");
+  return data.session.user;
+}
+
+async function sgLoadWallet() {
+  const el = document.getElementById("sgWalletBalance");
+  if (!el) return;
+
+  el.textContent = "Loading...";
+
+  try {
+    const user = await sgCurrentUser();
+    const { data, error } = await SG_SUPABASE
+      .from("wallet_transactions")
+      .select("amount")
+      .eq("user_id", user.id);
+
+    if (error) throw error;
+
+    const total = (data || []).reduce((sum, row) => sum + Number(row.amount || 0), 0);
+    el.textContent = "PKR " + total.toFixed(2);
+  } catch (error) {
+    console.error("Wallet loading failed:", error);
+    el.textContent = "Unavailable";
+  }
+}
+
+async function sgSubmitTask(taskId, proof, button) {
+  if (!proof || proof.trim().length < 5) {
+    alert("Please enter task details or proof (at least 5 characters).");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Submitting...";
+
+  try {
+    const user = await sgCurrentUser();
+
+    const { error } = await SG_SUPABASE
+      .from("task_submissions")
+      .insert({
+        task_id: taskId,
+        user_id: user.id,
+        proof_text: proof.trim()
+      });
+
+    if (error) throw error;
+
+    alert("Task submitted. It is now waiting for admin review.");
+    await sgLoadMySubmissions();
+    await sgLoadMemberTasks();
+  } catch (error) {
+    alert("Submission failed: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Task";
+  }
+}
+
+async function sgLoadMySubmissions() {
+  const list = document.getElementById("sgMySubmissions");
+  if (!list) return;
+
+  list.textContent = "Loading activity...";
+
+  try {
+    const user = await sgCurrentUser();
+    const { data, error } = await SG_SUPABASE
+      .from("task_submissions")
+      .select("id,task_id,status,admin_note,created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(30);
+
+    if (error) throw error;
+
+    list.replaceChildren();
+
+    if (!data?.length) {
+      list.textContent = "No task submissions yet.";
+      return;
+    }
+
+    for (const item of data) {
+      const row = document.createElement("p");
+      row.textContent = "Task #" + item.task_id + " · " +
+        item.status.toUpperCase() +
+        (item.admin_note ? " · " + item.admin_note : "");
+      row.style.cssText = "padding:8px;border-bottom:1px solid #31564b";
+      list.appendChild(row);
+    }
+  } catch (error) {
+    console.error("Activity loading failed:", error);
+    list.textContent = "Activity unavailable: " + error.message;
+  }
+}
+
+async function sgLoadSubmissions() {
+  const list = document.getElementById("sgAdminSubmissionList");
+  if (!list) return;
+
+  list.textContent = "Loading pending submissions...";
+
+  try {
+    await sgVerifyTaskAdmin();
+
+    const { data: submissions, error } = await SG_SUPABASE
+      .from("task_submissions")
+      .select("id,user_id,task_id,proof_text,created_at")
+      .eq("status", "pending")
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+
+    list.replaceChildren();
+
+    if (!submissions?.length) {
+      list.textContent = "No pending submissions.";
+      return;
+    }
+
+    const userIds = [...new Set(submissions.map(x => x.user_id))];
+    const taskIds = [...new Set(submissions.map(x => x.task_id))];
+
+    const [{ data: profiles, error: profileError }, { data: tasks, error: taskError }] =
+      await Promise.all([
+        SG_SUPABASE.from("profiles").select("id,full_name,email").in("id", userIds),
+        SG_SUPABASE.from("tasks").select("id,title").in("id", taskIds)
+      ]);
+
+    if (profileError) throw profileError;
+    if (taskError) throw taskError;
+
+    const profileMap = new Map((profiles || []).map(x => [x.id, x]));
+    const taskMap = new Map((tasks || []).map(x => [String(x.id), x]));
+
+    for (const item of submissions) {
+      const profile = profileMap.get(item.user_id);
+      const task = taskMap.get(String(item.task_id));
+
+      const card = document.createElement("div");
+      card.style.cssText = "padding:14px;margin:12px 0;border:1px solid #31564b;border-radius:10px;background:#14201b";
+
+      const heading = document.createElement("h4");
+      heading.textContent = task?.title || ("Task #" + item.task_id);
+
+      const member = document.createElement("p");
+      member.textContent = (profile?.full_name || "Member") +
+        " · " + (profile?.email || item.user_id);
+
+      const proof = document.createElement("p");
+      proof.textContent = item.proof_text;
+      proof.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;color:#c6d8cf";
+
+      const note = document.createElement("input");
+      note.placeholder = "Optional admin note";
+      note.maxLength = 500;
+      note.style.cssText = "width:100%;padding:10px;box-sizing:border-box;border-radius:8px";
+
+      const approve = document.createElement("button");
+      approve.type = "button";
+      approve.textContent = "Approve & Credit";
+      approve.style.cssText = "padding:9px 12px;margin:8px 6px 0 0;background:#16a36a;color:white;border:0;border-radius:7px";
+      approve.addEventListener("click", () =>
+        sgReviewSubmission(item.id, "approve", note.value, approve));
+
+      const reject = document.createElement("button");
+      reject.type = "button";
+      reject.textContent = "Reject";
+      reject.style.cssText = "padding:9px 12px;margin-top:8px;background:#9b3945;color:white;border:0;border-radius:7px";
+      reject.addEventListener("click", () =>
+        sgReviewSubmission(item.id, "reject", note.value, reject));
+
+      card.append(heading, member, proof, note, approve, reject);
+      list.appendChild(card);
+    }
+  } catch (error) {
+    console.error("Admin review loading failed:", error);
+    list.textContent = "Could not load submissions: " + error.message;
+  }
+}
+
+async function sgReviewSubmission(id, decision, note, button) {
+  button.disabled = true;
+
+  try {
+    await sgVerifyTaskAdmin();
+
+    const { error } = await SG_SUPABASE.rpc("sg_review_submission", {
+      p_submission_id: id,
+      p_decision: decision,
+      p_admin_note: note || null
+    });
+
+    if (error) throw error;
+
+    alert(decision === "approve"
+      ? "Submission approved. Wallet reward credited."
+      : "Submission rejected.");
+
+    await sgLoadSubmissions();
+  } catch (error) {
+    alert("Review failed: " + error.message);
+    button.disabled = false;
   }
 }
