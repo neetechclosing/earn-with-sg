@@ -212,7 +212,7 @@ async function sgGoogleLogin() {
     const { error } = await SG_SUPABASE.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: window.location.origin
+        redirectTo: window.location.origin + '/earn-with-sg/'
       }
     });
 
